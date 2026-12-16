@@ -1,0 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright (c) 2026 Lemon4ksan
+
+// goose-l10n package build configuration sidecar.
+// Pure Goose (`std`-only, zero C shims) so consumers compile natively and to wasm32.
+exclude = ["scratch", "vendor", "tools", "bench", "ts"];

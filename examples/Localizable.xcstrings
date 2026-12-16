@@ -1,0 +1,89 @@
+{
+  "sourceLanguage": "en",
+  "version": "1.0",
+  "strings": {
+    "demo.greeting": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hello, %1$@! Quota: %2$lld%%"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Привет, %1$@! Квота: %2$lld%%"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مرحبا %1$@! الحصة: %2$lld%%"
+          }
+        }
+      }
+    },
+    "demo.files": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "zero": {
+                "stringUnit": { "state": "translated", "value": "No files" }
+              },
+              "one": {
+                "stringUnit": { "state": "translated", "value": "%1$lld file" }
+              },
+              "other": {
+                "stringUnit": { "state": "translated", "value": "%1$lld files" }
+              }
+            }
+          }
+        },
+        "ru": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": { "state": "translated", "value": "%1$lld файл" }
+              },
+              "few": {
+                "stringUnit": { "state": "translated", "value": "%1$lld файла" }
+              },
+              "many": {
+                "stringUnit": { "state": "translated", "value": "%1$lld файлов" }
+              },
+              "other": {
+                "stringUnit": { "state": "translated", "value": "%1$lld файлов" }
+              }
+            }
+          }
+        },
+        "ar": {
+          "variations": {
+            "plural": {
+              "zero": {
+                "stringUnit": { "state": "translated", "value": "لا ملفات" }
+              },
+              "one": {
+                "stringUnit": { "state": "translated", "value": "ملف واحد" }
+              },
+              "two": {
+                "stringUnit": { "state": "translated", "value": "ملفان" }
+              },
+              "few": {
+                "stringUnit": { "state": "translated", "value": "%1$lld ملفات" }
+              },
+              "many": {
+                "stringUnit": { "state": "translated", "value": "%1$lld ملفا" }
+              },
+              "other": {
+                "stringUnit": { "state": "translated", "value": "%1$lld ملف" }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
