@@ -1,0 +1,86 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright (c) 2026 Lemon4ksan
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  lint-format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-goose
+      - name: Install goose-lit v0.1.0
+        shell: bash
+        run: |
+          LIT_DIR="${RUNNER_TEMP:-/tmp}/goose-lit-bin"
+          rm -rf "$LIT_DIR"
+          mkdir -p "$LIT_DIR"
+          curl -sSL --retry 5 --retry-delay 2 --retry-connrefused \
+            https://github.com/Lemon4ksan/goose-lit/releases/download/v0.1.0/goose-lit-v0.1.0-linux-x64.tar.gz | tar -xz -C "$LIT_DIR"
+          chmod +x "$LIT_DIR/goose-lit"
+          echo "$LIT_DIR" >> "$GITHUB_PATH"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Check Goose formatting
+        run: goose format --check .
+      - name: Check SPDX license headers
+        run: python tools/licensing.py --check
+      - name: Verify generated example catalog
+        run: python tools/xcstrings_gen.py --input examples/Localizable.xcstrings --locales en,ru,ar --namespace catalog --l10n-import "../.." --copyright "Copyright (c) 2026 Lemon4ksan" --out-goose examples/catalog/catalog.goose --strict --check
+      - name: Run Python generator unit tests
+        run: python -m unittest tools/test_xcstrings_gen.py
+      - name: Typecheck Goose packages and examples
+        run: |
+          goose check --stacks l10n.goose
+          goose check --stacks examples/hello_l10n.goose
+          goose-lit check .
+
+  tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-goose
+      - name: Install goose-lit v0.1.0
+        shell: bash
+        run: |
+          LIT_DIR="${RUNNER_TEMP:-/tmp}/goose-lit-bin"
+          rm -rf "$LIT_DIR"
+          mkdir -p "$LIT_DIR"
+          if [ "${{ runner.os }}" = "Linux" ]; then
+            curl -sSL --retry 5 --retry-delay 2 --retry-connrefused \
+              https://github.com/Lemon4ksan/goose-lit/releases/download/v0.1.0/goose-lit-v0.1.0-linux-x64.tar.gz | tar -xz -C "$LIT_DIR"
+            chmod +x "$LIT_DIR/goose-lit"
+          elif [ "${{ runner.os }}" = "macOS" ]; then
+            curl -sSL --retry 5 --retry-delay 2 --retry-connrefused \
+              https://github.com/Lemon4ksan/goose-lit/releases/download/v0.1.0/goose-lit-v0.1.0-macos-arm64.tar.gz | tar -xz -C "$LIT_DIR"
+            chmod +x "$LIT_DIR/goose-lit"
+          else
+            curl -sSL --retry 5 --retry-delay 2 --retry-connrefused \
+              -o "$LIT_DIR/lit.zip" https://github.com/Lemon4ksan/goose-lit/releases/download/v0.1.0/goose-lit-v0.1.0-windows-x64.zip
+            python -c "import sys, zipfile; zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])" "$LIT_DIR/lit.zip" "$LIT_DIR"
+            rm -f "$LIT_DIR/lit.zip"
+          fi
+          echo "$LIT_DIR" >> "$GITHUB_PATH"
+      - name: Run full goose-lit test suite
+        run: goose-lit tests
+      - name: Run hello_l10n example
+        run: goose run examples/hello_l10n.goose
