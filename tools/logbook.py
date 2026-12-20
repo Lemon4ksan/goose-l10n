@@ -160,8 +160,7 @@ def strip_comment(line: str) -> str | None:
     if not m:
         return None
     body = m.group(1)
-    if body.startswith(" "):
-        body = body[1:]
+    body = body.removeprefix(" ")
     return body.rstrip()
 
 
@@ -459,8 +458,7 @@ def code_fence(body_lines: Sequence[str]) -> str:
     longest = 0
     for ln in body_lines:
         for m in re.finditer(r"`+", ln):
-            if len(m.group(0)) > longest:
-                longest = len(m.group(0))
+            longest = max(longest, len(m.group(0)))
     return "`" * max(3, longest + 1)
 
 
