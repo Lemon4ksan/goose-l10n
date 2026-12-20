@@ -44,6 +44,8 @@ fn ascii_eq_fold(a: const u8[:], b: const u8[:]) -> bool {
 //   tag = "en-US",    prefix = "en"      -> returns true
 //   tag = "zh_Hans",  prefix = "zh-hans" -> returns true
 //   tag = "enx",      prefix = "en"      -> returns false
+// Defense(subtag-boundary): Requires end-of-tag or a delimiter ('-', '_', '.', space, tab) immediately after prefix length.
+// Cost: prefix collisions such as matching "enx" or "rux.UTF-8" against "en" or "ru".
 fn tag_matches_prefix(tag: const u8[:], prefix: const u8[:]) -> bool {
     guard prefix.len > 0 else { return false; }
     let start = skip_tag_ws(tag, 0);
@@ -106,6 +108,8 @@ fn resolve_locale_index(
 //   raw = "q=0.85" -> returns 850, true
 //   raw = "q=0"    -> returns 0,   true
 //   raw = "q=1.5"  -> returns 0,   false
+// Invariant(rfc9110-qvalue): Parses Accept-Language q-values as integer permille 0..1000 with at most 3 fractional digits and rejects q=1 with non-zero fraction.
+// Cost: floating-point rounding drift during tie-breaking or accepting malformed weights such as q=1.5.
 fn parse_q_permille(raw: const u8[:]) -> i64, bool {
     var i = skip_tag_ws(raw, 0);
     guard i + 2 < raw.len && (raw[i] == 'q' || raw[i] == 'Q') else { return 0, false; }
@@ -158,6 +162,8 @@ fn parse_q_one_tail(raw: const u8[:], start: i64) -> i64, bool {
     return 1000, true;
 }
 
+// Quirk(rfc9110-qzero): Treats q=0 and malformed q parameters as rejected items returning -1 instead of defaulting to q=1000.
+// Cost: languages explicitly suppressed with q=0 would remain eligible when no higher-weighted match exists.
 fn parse_accept_item(
     item:  const u8[:],
     codes: const (const u8[:])[:],
