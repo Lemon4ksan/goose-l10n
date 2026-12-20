@@ -34,6 +34,8 @@ fn buf_push(out: u8[>..]&, b: u8) -> bool {
     return true;
 }
 
+// Defense(bounds-overflow): Checks s.len <= out.cap - out.len instead of adding out.len + s.len before appending to bounded buffers.
+// Cost: signed i64 overflow or fixed-buffer push panic on oversized slice arguments.
 fn buf_append<B>(out: B&, s: const u8[:]) -> bool {
     guard out.len >= 0 && out.len <= out.cap && s.len >= 0 && s.len <= out.cap - out.len else {
         return false;
@@ -47,6 +49,8 @@ fn buf_append(out: u8[>..]&, s: const u8[:]) -> bool {
     return true;
 }
 
+// Invariant(file:core/plural.goose#L34): Converts signed integers via abs_count_u64 into unsigned magnitude before digit extraction in a 24-byte buffer.
+// Cost: signed negation abort on i64 minimum (-9223372036854775808) in debug builds.
 fn buf_append_i64<B>(val: i64, out: B&) -> bool {
     var tmp: u8[24] = [0; 24];
     var pos: i64    = 24;
@@ -71,6 +75,8 @@ fn buf_append_i64<B>(val: i64, out: B&) -> bool {
     return buf_append(out, slice);
 }
 
+// Defense(index-overflow): Caps positional parameter parsing at 65536 before each multiply-add step and rejects 0 before subtracting 1.
+// Cost: u64 wrap-around to valid small indices or index underflow on crafted templates such as %0$@.
 fn parse_pos_arg_prefix(tmpl: const u8[:], cur: i64&) -> i64, bool {
     guard cur < tmpl.len && tmpl[cur] >= '0' && tmpl[cur] <= '9' else {
         return -1, true;
@@ -151,6 +157,8 @@ inline fn format_percent_step<B>(
 //
 // Example:
 //   tmpl = "%2$@ #%1$lld", args = [arg_i(3), arg_s("Room")] -> appends "Room #3", returns true
+// Invariant(transactional-rollback): Captures entry out.len and rolls back via defer unless the full template parses and fits without error.
+// Cost: partial formatted output remains appended to caller buffers after overflow or malformed specifiers.
 fn format_template<B>(tmpl: const u8[:], args: const FormatArg[:], out: B&) -> bool {
     let saved_len = out.len;
     var committed = false;

@@ -40,6 +40,8 @@ jobs:
         run: goose format --check .
       - name: Check SPDX license headers
         run: python tools/licensing.py --check
+      - name: Check internals logbook
+        run: python tools/logbook.py --check
       - name: Verify generated example catalog
         run: python tools/xcstrings_gen.py --input examples/Localizable.xcstrings --locales en,ru,ar --namespace catalog --l10n-import "../.." --copyright "Copyright (c) 2026 Lemon4ksan" --out-goose examples/catalog/catalog.goose --strict --check
       - name: Run Python generator unit tests
